@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>María Paula, te espero en Casa Tambo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Colores: cámbialos aquí */
+  --oro:#D8982C; --brillo:#F3C969; --granate:#6A1A1F; --sombra:#471014;
+  --patio:#1F3A33; --madera:#4A2416; --cal:#FFF6E3;
+  --w:min(84vw,45svh,400px);
+  --suave:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  font:400 20px/1.35 Alegreya,Georgia,serif;color:var(--cal);
+  background:var(--oro);overflow:hidden;transition:background-color 1.6s;
+  -webkit-tap-highlight-color:transparent;
+}
+body.dentro{background-color:var(--patio)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cal);outline-offset:3px}
+.defs{position:absolute;width:0;height:0}
+#lluvia{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#lluvia.frente{z-index:5}
+
+/* ---------- Casona ---------- */
+.casona{
+  position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;padding-bottom:12svh;
+  pointer-events:none;transform-origin:50% 66%;
+  transition:transform 1.8s cubic-bezier(.6,0,.3,1),opacity .8s .9s,visibility 0s 1.9s;
+}
+.nombre{
+  font:400 min(12.5vw,7.4svh,64px)/1 "Yeseva One",Georgia,serif;
+  color:var(--granate);letter-spacing:-.02em;animation:baja 1.2s var(--suave) both;
+}
+.portada{position:relative;width:var(--w);aspect-ratio:360/560;animation:sube 1.3s .1s var(--suave) both}
+.portada>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vano{position:absolute;left:25.56%;width:48.89%;top:35.71%;bottom:0;overflow:hidden;background:var(--brillo)}
+.vano svg{width:100%;height:100%;display:block}
+.chorro{stroke-dasharray:5 5;animation:agua .7s linear infinite}
+.porton{
+  position:absolute;left:25.56%;width:48.89%;top:35.71%;bottom:0;
+  perspective:800px;background:none;border:0;padding:0;pointer-events:auto;
+}
+.hoja{
+  position:absolute;top:0;bottom:0;width:50%;border:1px solid #26110A;
+  background:
+    radial-gradient(circle,var(--brillo) 0 2.6px,#26110A 3px 3.8px,#0000 4.2px) center/33.3% 11.1%,
+    linear-gradient(90deg,#0004 0 1px,#0000 2px) 0 0/33.3% 100%,var(--madera);
+  transition:transform 1.9s cubic-bezier(.5,0,.2,1);
+}
+.hoja.izq{left:0;transform-origin:left}
+.hoja.der{right:0;transform-origin:right}
+.hoja::after{
+  content:"";position:absolute;top:52%;width:22px;height:26px;border-radius:50%;
+  border:4px solid var(--brillo);background:var(--madera);
+}
+.izq::after{right:12%}.der::after{left:12%}
+.abre .izq{transform:rotateY(82deg)}
+.abre .der{transform:rotateY(-82deg)}
+.portada.no .porton{animation:golpe .4s}
+
+.torito{
+  position:absolute;width:31%;top:11.2%;background:none;border:0;padding:0;
+  pointer-events:auto;color:var(--cal);
+}
+.torito svg{display:block;width:100%;overflow:visible;transition:color .6s}
+.torito.a{left:7.5%}.torito.b{right:7.5%}
+.torito.b svg{transform:scaleX(-1)}
+.torito span{display:block;animation:respira 2.2s ease-in-out infinite;transform-origin:50% 100%}
+.torito.b span{animation-delay:-1.1s}
+.torito.listo{color:var(--brillo)}
+.torito.listo span{animation:salta .9s var(--suave)}
+#latido{transform-box:fill-box;transform-origin:center;fill:var(--granate);transition:fill .6s}
+.uno #latido{fill:#A52A2C}
+.abre #latido{fill:#D6393A;animation:late .7s infinite}
+
+.suelo{position:absolute;left:0;right:0;bottom:0;height:12svh;overflow:hidden;perspective:240px;background:var(--patio)}
+.suelo::before{
+  content:"";position:absolute;left:-30%;right:-30%;bottom:0;height:200%;
+  background:conic-gradient(var(--patio) 25%,#E9D9B5 0 50%,var(--patio) 0 75%,#E9D9B5 0) center/76px 76px;
+  transform:rotateX(50deg);transform-origin:bottom;
+}
+.placa{
+  position:absolute;bottom:3svh;z-index:2;width:min(86vw,350px);padding:10px 16px 12px;
+  text-align:center;line-height:1.2;color:var(--granate);background:var(--cal);
+  border:3px double var(--granate);border-radius:4px;box-shadow:0 8px 18px #0006;
+  animation:sube 1s 1s var(--suave) both;
+}
+.entra{transform:scale(3.8);opacity:0;visibility:hidden}
+
+/* ---------- Carta ---------- */
+.sala{
+  position:fixed;inset:0;z-index:2;display:grid;place-items:center;overflow:auto;
+  padding:20px 16px;perspective:1300px;visibility:hidden;pointer-events:none;
+}
+.sala.ver{visibility:visible}
+.carta{
+  width:min(88vw,410px);pointer-events:auto;opacity:0;
+  transform:rotateX(-95deg);transform-origin:50% 0;
+  filter:drop-shadow(0 20px 26px #0009);
+  transition:transform 1.6s var(--suave),opacity .3s;
+}
+.ver .carta{transform:none;opacity:1}
+.filo,.tela{
+  --r:28px;
+  -webkit-mask:
+    radial-gradient(var(--r) at 0 0,#0000 97%,#000) 0 0/51% 51% no-repeat,
+    radial-gradient(var(--r) at 100% 0,#0000 97%,#000) 100% 0/51% 51% no-repeat,
+    radial-gradient(var(--r) at 0 100%,#0000 97%,#000) 0 100%/51% 51% no-repeat,
+    radial-gradient(var(--r) at 100% 100%,#0000 97%,#000) 100% 100%/51% 51% no-repeat;
+  mask:
+    radial-gradient(var(--r) at 0 0,#0000 97%,#000) 0 0/51% 51% no-repeat,
+    radial-gradient(var(--r) at 100% 0,#0000 97%,#000) 100% 0/51% 51% no-repeat,
+    radial-gradient(var(--r) at 0 100%,#0000 97%,#000) 0 100%/51% 51% no-repeat,
+    radial-gradient(var(--r) at 100% 100%,#0000 97%,#000) 100% 100%/51% 51% no-repeat;
+}
+.filo{background:var(--brillo);padding:4px}
+.tela{background:var(--granate)}
+.pasos{display:grid;padding:36px 24px;min-height:min(74svh,540px);overflow:hidden}
+.paso{
+  grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;text-align:center;min-width:0;visibility:hidden;transition:visibility 0s .45s;
+}
+.paso>*{opacity:0;transform:translateX(-46px);transition:opacity .35s,transform .45s}
+.paso.espera>*{transform:translateX(56px)}
+.paso.activo{visibility:visible;transition:none}
+.paso.activo>*{
+  opacity:1;transform:none;
+  transition:opacity .7s,transform .9s var(--suave);
+  transition-delay:calc(.3s + var(--n,0)*.12s);
+}
+.paso>:nth-child(2){--n:1}.paso>:nth-child(3){--n:2}.paso>:nth-child(4){--n:3}
+.paso>:nth-child(5){--n:4}.paso>:nth-child(6){--n:5}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;color:var(--brillo);letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(36px,10.6vw,48px);line-height:1.02}
+h2{font-size:clamp(31px,8.8vw,40px);line-height:1.05}
+.paso p{max-width:30ch;text-wrap:pretty}
+.para{font-size:26px;font-style:italic}
+.cuando{font-size:23px;font-weight:500;line-height:1.25;color:var(--brillo)}
+.boton{
+  display:inline-block;border:0;border-radius:6px;padding:12px 26px 13px;
+  background:var(--brillo);color:var(--sombra);font-size:21px;font-weight:500;line-height:1.1;
+  text-decoration:none;transition:background .3s,opacity .3s;
+}
+.boton:hover{background:var(--cal)}
+.boton:disabled{opacity:.5;cursor:default;background:var(--brillo)}
+.enlace{color:var(--cal);text-underline-offset:4px;padding:6px}
+.platos{width:100%;border-top:1px solid #F3C96988}
+.plato{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  padding:12px 6px;border:0;border-bottom:1px solid #F3C96988;background:none;
+  text-align:left;font-size:22px;line-height:1.15;
+  transition:background .35s,color .35s,padding .45s var(--suave);
+}
+.plato svg{flex:none;width:26px;fill:none;stroke:var(--brillo);stroke-width:2;transition:fill .3s,transform .5s var(--suave)}
+.plato[aria-pressed=true]{background:var(--sombra);color:var(--brillo);padding-inline:14px}
+.plato[aria-pressed=true] svg{fill:var(--brillo);transform:scale(1.2) rotate(-10deg)}
+
+.pareja{display:flex;align-items:flex-end;justify-content:center;width:100%;color:var(--cal)}
+.pareja svg{width:104px;overflow:visible}
+.pareja .cor{width:30px;margin:0 2px 46px;fill:var(--brillo)}
+.activo .pareja .i{animation:llega1 1.3s .5s var(--suave) both}
+.activo .pareja .d{animation:llega2 1.3s .5s var(--suave) both}
+.activo .pareja .cor{animation:late .8s 1.6s infinite}
+
+@keyframes baja{from{opacity:0;transform:translateY(-30px)}}
+@keyframes sube{from{opacity:0;transform:translateY(50px)}}
+@keyframes agua{to{stroke-dashoffset:-10}}
+@keyframes golpe{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes respira{50%{transform:scale(1.05,1.1)}}
+@keyframes salta{35%{transform:translateY(-38%) rotate(-10deg)}70%{transform:scale(1.1,.86)}}
+@keyframes late{40%{transform:scale(1.3)}}
+@keyframes llega1{from{transform:translateX(-150px)}}
+@keyframes llega2{from{transform:translateX(150px) scaleX(-1)}to{transform:scaleX(-1)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <symbol id="toro" viewBox="0 0 104 84">
+    <g stroke="#471014" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M15 40Q3 31 11 22Q20 15 25 27" fill="none" stroke-width="4"/>
+      <path d="M76 17Q68 7 74 0Q78 7 83 14ZM88 15Q97 9 95 1Q89 5 84 14Z" fill="#F3C969"/>
+      <path d="M14 42Q14 26 30 26H60Q68 10 83 13Q98 17 98 31Q97 42 87 43Q85 57 75 62L73 83H58L56 65H37L35 83H20L18 60Q12 52 14 42Z" fill="currentColor"/>
+      <path d="M69 21Q57 15 59 25Q62 30 69 26Z" fill="currentColor"/>
+      <path d="M62 29Q68 44 85 46" fill="none" stroke="#A52A2C" stroke-width="5"/>
+      <path d="M45 45C45 38 34 38 34 46C34 55 49 54 50 44C51 33 29 32 26 46" fill="none" stroke="#A52A2C" stroke-width="3"/>
+      <path d="M21 72H34M59 72H73" stroke="#1F3A33" stroke-width="3.5"/>
+      <circle cx="84" cy="25" r="5" fill="#fff"/>
+    </g>
+    <circle cx="85" cy="25" r="2.4" fill="#471014"/><circle cx="94" cy="32" r="1.6" fill="#471014"/>
+    <circle cx="61" cy="52" r="3.4" fill="#1F3A33"/><circle cx="68" cy="56" r="2.6" fill="#D8982C"/>
+  </symbol>
+  <symbol id="cora" viewBox="0 0 24 24"><path d="M12 21C-3 11 4 1 12 7C20 1 27 11 12 21Z"/></symbol>
+</svg>
+
+<canvas id="lluvia" aria-hidden="true"></canvas>
+
+<main>
+  <section class="casona" id="casona">
+    <div class="nombre">Casa Tambo</div>
+    <div class="portada" id="portada">
+      <div class="vano">
+        <svg viewBox="0 0 176 360" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#FBE3A6" d="M0 0H176V110H0Z"/>
+          <path fill="#E3A93F" d="M0 84H176V270H0Z"/><path fill="#FFF6E3" d="M0 80H176V90H0Z"/>
+          <path fill="#1F3A33" d="M14 262V150A32 32 0 0 1 78 150V262ZM98 262V150A32 32 0 0 1 162 150V262Z"/>
+          <path fill="#E9D9B5" d="M0 262H176V360H0Z"/>
+          <path d="M0 285H176M0 318H176M88 262V360M50 262L10 360M126 262L166 360" stroke="#1F3A33" stroke-opacity=".35" fill="none"/>
+          <path fill="#3E6B4F" d="M0 290Q4 220 30 232Q14 244 20 262Q36 250 34 290ZM176 290Q172 220 146 232Q162 244 156 262Q140 250 142 290Z"/>
+          <path fill="#FFF6E3" stroke="#9C7A3C" d="M82 228H94L98 300H78ZM60 232Q88 250 116 232L112 224H64ZM36 296H140L130 334H46Z"/>
+          <path class="chorro" d="M88 222Q86 190 66 226M88 222Q90 190 110 226M62 236Q50 250 50 294M114 236Q126 250 126 294" fill="none" stroke="#7FB9C4" stroke-width="3"/>
+        </svg>
+      </div>
+      <button class="porton" id="porton" aria-label="Portón de la casona">
+        <span class="hoja izq"></span><span class="hoja der"></span>
+      </button>
+      <svg viewBox="0 0 360 560" aria-hidden="true" style="pointer-events:none">
+        <g fill="#FFF6E3" stroke="#B9852D" stroke-width="1.5">
+          <path fill-rule="evenodd" d="M84 188H276V560H268V250Q268 200 180 200Q92 200 92 250V560H84Z"/>
+          <path d="M48 200H84V560H48ZM276 200H312V560H276Z"/>
+          <path d="M42 188H90V202H42ZM270 188H318V202H270ZM42 530H90V560H42ZM270 530H318V560H270Z"/>
+          <path d="M36 162H324V188H36ZM26 150H334V162H26Z"/>
+        </g>
+        <path d="M58 212V520M66 212V520M74 212V520M286 212V520M294 212V520M302 212V520" stroke="#D9BE85" stroke-width="2"/>
+        <path d="M46 175H314" stroke="#6A1A1F" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round"/>
+        <path d="M167 198H193L188 222H172Z" fill="#FFF6E3" stroke="#B9852D" stroke-width="1.5"/>
+        <path id="latido" d="M180 148C148 126 163 104 180 117C197 104 212 126 180 148Z"/>
+      </svg>
+      <button class="torito a" aria-label="Torito de la izquierda"><span><svg viewBox="0 0 104 84"><use href="#toro"/></svg></span></button>
+      <button class="torito b" aria-label="Torito de la derecha"><span><svg viewBox="0 0 104 84"><use href="#toro"/></svg></span></button>
+    </div>
+    <div class="suelo"></div>
+    <p class="placa" id="placa" aria-live="polite">María Paula, los toritos cuidan la casa. Toca a los dos para que te dejen pasar.</p>
+  </section>
+
+  <section class="sala" id="sala">
+    <div class="carta"><div class="filo"><div class="tela"><div class="pasos">
+
+      <div class="paso espera" id="p-carta">
+        <div class="para">María Paula,</div>
+        <h1>¿me acompañas a Casa Tambo?</h1>
+        <p>Quiero llevarte a una casona antigua del centro, pedir algo rico y que se nos pase la tarde conversando.</p>
+        <p class="cuando">Domingo 3 de enero, 5 p. m.<br>Jr. de la Unión 1066</p>
+        <p><i>Con amor, Jesús</i></p>
+        <button class="boton" id="si">Sí, te acompaño</button>
+      </div>
+
+      <div class="paso espera" id="p-antojo">
+        <h2>¿Qué pedimos?</h2>
+        <p>Marca todo lo que se te antoje.</p>
+        <div class="platos" id="platos">
+          <button class="plato" aria-pressed="false"><span>Causa limeña</span><svg viewBox="0 0 24 24"><use href="#cora"/></svg></button>
+          <button class="plato" aria-pressed="false"><span>Anticuchos</span><svg viewBox="0 0 24 24"><use href="#cora"/></svg></button>
+          <button class="plato" aria-pressed="false"><span>Lomo saltado</span><svg viewBox="0 0 24 24"><use href="#cora"/></svg></button>
+          <button class="plato" aria-pressed="false"><span>Picarones</span><svg viewBox="0 0 24 24"><use href="#cora"/></svg></button>
+          <button class="plato" aria-pressed="false"><span>Pisco sour</span><svg viewBox="0 0 24 24"><use href="#cora"/></svg></button>
+        </div>
+        <button class="boton" id="sigue" disabled>Pedir esto</button>
+      </div>
+
+      <div class="paso espera" id="p-fin">
+        <div class="pareja" aria-hidden="true">
+          <svg class="i" viewBox="0 0 104 84"><use href="#toro"/></svg>
+          <svg class="cor" viewBox="0 0 24 24"><use href="#cora"/></svg>
+          <svg class="d" viewBox="0 0 104 84" style="transform:scaleX(-1)"><use href="#toro"/></svg>
+        </div>
+        <h1>Mesa para dos</h1>
+        <p class="cuando">Domingo 3 de enero, 5 p. m.</p>
+        <p id="resumen"></p>
+        <a class="boton" id="wa" target="_blank" rel="noopener">Enviar mi respuesta</a>
+        <a class="enlace" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Casa+Tambo+Jr.+de+la+Uni%C3%B3n+1066+Lima">Ver cómo llegar</a>
+      </div>
+
+    </div></div></div></div>
+  </section>
+</main>
+
+<script>
+// Fotos de la lluvia: van junto a este archivo (sin escribir .jpeg, .jpg o .png)
+const STICKERS = ['IMG_3798', 'IMG_3797'];
+
+const $ = s => document.querySelector(s);
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const espera = ms => new Promise(r => setTimeout(r, quieto ? 0 : ms));
+
+/* ---------- Lluvia ---------- */
+const lienzo = $('#lluvia'), ctx = lienzo.getContext('2d');
+let W, H, sprites = [], gotas = [], chispas = [];
+
+function corazon(color){
+  const c = document.createElement('canvas'); c.width = c.height = 80;
+  const x = c.getContext('2d');
+  x.fillStyle = color; x.beginPath(); x.moveTo(40, 70);
+  x.bezierCurveTo(-8, 38, 10, 2, 40, 25);
+  x.bezierCurveTo(70, 2, 88, 38, 40, 70); x.fill();
+  return c;
+}
+const corazones = [corazon('#A52A2C'), corazon('#FFF6E3'), corazon('#F3C969')];
+
+function aSticker(im){
+  const k = 220 / Math.max(im.naturalWidth, im.naturalHeight);
+  const w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k), r = 30;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.beginPath(); x.moveTo(r, 0);
+  x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r);
+  x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r);
+  x.closePath(); x.clip(); x.drawImage(im, 0, 0, w, h);
+  x.lineWidth = 14; x.strokeStyle = '#FFF6E3'; x.stroke();
+  return c;
+}
+// Prueba las extensiones una por una hasta encontrar la foto
+function cargar(nombre, ext = ['jpeg', 'jpg', 'png', 'JPG', 'JPEG', 'PNG', 'webp']){
+  if (!ext.length) return;
+  const im = new Image();
+  im.onload = () => {
+    sprites.push(aSticker(im)); gotas.forEach(vestir);
+    if (quieto) cuadro(0);
+  };
+  im.onerror = () => cargar(nombre, ext.slice(1));
+  im.src = nombre + '.' + ext[0];
+}
+function vestir(g){
+  const foto = sprites.length && Math.random() < .72;
+  const lista = foto ? sprites : corazones;
+  g.im = lista[Math.floor(Math.random() * lista.length)];
+  g.t = foto ? 54 + Math.random() * 34 : 16 + Math.random() * 20;
+}
+function gota(arriba){
+  const g = { x: Math.random() * W, y: arriba ? -100 : Math.random() * H,
+    v: 35 + Math.random() * 55, a: Math.random() * 6.3,
+    va: (Math.random() - .5) * .9, f: Math.random() * 6.3 };
+  vestir(g); return g;
+}
+function medir(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  lienzo.width = W * d; lienzo.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.round(Math.min(46, Math.max(22, W * H / 14000)));
+  while (gotas.length < n) gotas.push(gota());
+  gotas.length = n;
+}
+function pinta(g){
+  const r = g.im.height / g.im.width;
+  ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.sin(g.a) * .45);
+  ctx.drawImage(g.im, -g.t / 2, -g.t * r / 2, g.t, g.t * r); ctx.restore();
+}
+let antes = 0;
+function cuadro(ms){
+  const dt = Math.max(0, Math.min(.05, (ms - antes) / 1000)); antes = ms;
+  ctx.clearRect(0, 0, W, H);
+  gotas.forEach((g, i) => {
+    g.y += g.v * dt; g.a += g.va * dt; g.x += Math.sin(ms / 1400 + g.f) * 14 * dt;
+    if (g.y > H + 100) gotas[i] = gota(true);
+    pinta(gotas[i]);
+  });
+  chispas = chispas.filter(c => c.y < H + 120);
+  chispas.forEach(c => {
+    c.vy += 620 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.va * dt; pinta(c);
+  });
+  if (!quieto) requestAnimationFrame(cuadro);
+}
+function estallar(x, y, n){
+  if (quieto) return;
+  for (let i = 0; i < n; i++){
+    const c = gota(); c.x = x; c.y = y;
+    c.vx = (Math.random() - .5) * 560; c.vy = -180 - Math.random() * 480; c.va *= 5;
+    chispas.push(c);
+  }
+}
+addEventListener('resize', () => { medir(); if (quieto) cuadro(0); });
+medir(); STICKERS.forEach(n => cargar(n)); requestAnimationFrame(cuadro);
+document.addEventListener('click', e => {
+  if (!e.target.closest('button,a,.carta')) estallar(e.clientX, e.clientY, 7);
+});
+
+/* ---------- Toritos y portón ---------- */
+const portada = $('#portada'), placa = $('#placa');
+function paso(id){
+  document.querySelectorAll('.paso').forEach(p => {
+    const va = p.id === id;
+    p.classList.toggle('activo', va);
+    if (va) p.classList.remove('espera');
+  });
+  $('#sala').scrollTop = 0;
+}
+document.querySelectorAll('.torito').forEach(t => t.onclick = () => {
+  if (t.classList.contains('listo')) return;
+  t.classList.add('listo');
+  const r = t.getBoundingClientRect();
+  estallar(r.left + r.width / 2, r.top, 9);
+  if (document.querySelectorAll('.torito.listo').length === 2) abrir();
+  else { portada.classList.add('uno'); placa.textContent = 'Este ya te quiere. Falta convencer al otro.'; }
+});
+$('#porton').onclick = () => {
+  if (portada.classList.contains('abre')) return;
+  portada.classList.remove('no'); void portada.offsetWidth; portada.classList.add('no');
+  placa.textContent = 'Está cerrado. Primero toca a los dos toritos de arriba.';
+};
+async function abrir(){
+  placa.textContent = 'Pasa, María Paula. Te estaban esperando.';
+  await espera(800); portada.classList.remove('no'); portada.classList.add('abre');
+  await espera(2000); $('#casona').classList.add('entra'); document.body.classList.add('dentro');
+  await espera(900); $('#sala').classList.add('ver');
+  await espera(700); paso('p-carta');
+}
+
+/* ---------- Carta ---------- */
+$('#si').onclick = () => { estallar(W / 2, H * .2, 16); paso('p-antojo'); };
+const elegidos = () => [...document.querySelectorAll('#platos [aria-pressed=true]')];
+$('#platos').onclick = e => {
+  const b = e.target.closest('.plato'); if (!b) return;
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+  $('#sigue').disabled = !elegidos().length;
+};
+$('#sigue').onclick = () => {
+  const g = elegidos().map(b => b.textContent.trim().toLowerCase());
+  const pedido = g.length > 1 ? g.slice(0, -1).join(', ') + ' y ' + g[g.length - 1] : g[0];
+  $('#resumen').textContent = `Para empezar: ${pedido}.`;
+  $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(
+    `¡Sí, Jesús! Te acompaño a Casa Tambo el domingo 3 de enero a las 5 p. m. Quiero ${pedido} ❤️`);
+  paso('p-fin');
+  lienzo.classList.add('frente');
+  estallar(W * .5, H * .5, 34);
+  setTimeout(() => lienzo.classList.remove('frente'), 2600);
+};
+</script>
+</body>
+</html>
